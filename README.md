@@ -1,4 +1,4 @@
-# AMAZ Restaurant v2.4.2
+# AMAZ Restaurant v2.5.1
 Restaurant Management Software — POS, KOT, Reservations, Accounts, Staff & Salary, Kitchen Display, Tables, Inventory with recipe, Purchase, Customers, Expenses, Reports, Day Close.
 **Powered by AMAZ ERP Solution**
 
@@ -13,6 +13,11 @@ Restaurant Management Software — POS, KOT, Reservations, Accounts, Staff & Sal
 ## Mobile / Tablet app (Android)
 Open the software link (GitHub Pages or `http://SERVER-IP:8090`) in Chrome on the phone/tab → menu ⋮ → **Install app / Add to Home screen**. It opens full-screen like an Android app, with its own icon.
 Waiter phone: login as Waiter → POS / Tables · Kitchen tab: login as Kitchen (screen stays on).
+
+## QR ordering (customers order from their phone)
+1. Sync must be **Local Server** or **Google Apps Script** (update `local-server.js` / `google-apps-script.gs` to this version and redeploy the script).
+2. Settings → Online / QR Ordering → Order page link: your GitHub Pages link (Google) or `http://SERVER-IP:8090/` (Local Server).
+3. Show / Print QR codes → put one on each table. Orders arrive in POS → 🌐 Online → Accept → kitchen.
 
 ## First login
 Username: `admin` · Password: `admin123` → change it from **Users**.

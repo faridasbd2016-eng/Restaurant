@@ -6,6 +6,7 @@
 const http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
 const PORT=process.env.PORT||8090;
 const KEY=process.env.AMAZ_KEY||'amaz1234';           // change this, then use the same Key in Settings → Sync
+const RL={};
 const DIR=path.join(__dirname,'amaz-data');if(!fs.existsSync(DIR))fs.mkdirSync(DIR);
 const COLLS=['users','categories','items','tables','orders','kotSt','ingredients','suppliers','purchases','supPay','stockAdj','customers','custPay','expenses','expHeads','dayClose','audit','roles','accounts','funds','parties','staff','attend','advances','salaries','loginHist','reserv','devices'];
 function merge(A,R){if(!A)return R;if(!R)return A;
@@ -20,11 +21,21 @@ function write(s,d){const f=file(s);fs.writeFileSync(f+'.tmp',JSON.stringify(d))
 const send=(res,code,obj,type='application/json')=>{res.writeHead(code,{'Content-Type':type,'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type,x-key','Access-Control-Allow-Methods':'GET,POST,OPTIONS'});res.end(typeof obj==='string'||Buffer.isBuffer(obj)?obj:JSON.stringify(obj))};
 http.createServer((req,res)=>{const u=new URL(req.url,'http://x');
  if(req.method==='OPTIONS')return send(res,204,'');
- const ST={'/':'index.html','/index.html':'index.html','/manifest.json':'manifest.json','/sw.js':'sw.js','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/version.json':'version.json'},MT={html:'text/html; charset=utf-8',json:'application/manifest+json',js:'text/javascript',png:'image/png'};
+ const ST={'/':'index.html','/index.html':'index.html','/manifest.json':'manifest.json','/sw.js':'sw.js','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/version.json':'version.json','/order.html':'order.html'},MT={html:'text/html; charset=utf-8',json:'application/manifest+json',js:'text/javascript',png:'image/png'};
  if(ST[u.pathname]){const h=path.join(__dirname,ST[u.pathname]);return fs.existsSync(h)?send(res,200,fs.readFileSync(h),MT[h.split('.').pop()]):send(res,404,'Not found','text/plain')}
+ const body=cb=>{let b='';req.on('data',c=>{b+=c;if(b.length>3e7)req.destroy()});req.on('end',()=>{try{cb(JSON.parse(b||'{}'))}catch(e){send(res,400,{error:e.message})}})};
+ const jf=(n,s)=>path.join(DIR,n+'_'+String(s||'main').replace(/[^a-zA-Z0-9_-]/g,'')+'.json'),rj=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){return null}},wj=(f,d)=>{fs.writeFileSync(f+'.tmp',JSON.stringify(d));fs.renameSync(f+'.tmp',f)};
+ /* public: customer QR order page */
+ if(u.pathname==='/api/menu'&&req.method==='GET')return send(res,200,{data:rj(jf('menu',u.searchParams.get('shop')))});
+ if(u.pathname==='/api/order'&&req.method==='POST'){const ip=req.socket.remoteAddress||'';const now=Date.now();if(RL[ip]&&now-RL[ip]<15000)return send(res,429,{error:'Please wait a few seconds'});
+  return body(j=>{const o=j.order||{};if(!o.id||!Array.isArray(o.lines)||!o.lines.length||JSON.stringify(o).length>20000)return send(res,400,{error:'Invalid order'});RL[ip]=now;if(Object.keys(RL).length>2000)for(const k in RL)if(now-RL[k]>60000)delete RL[k];
+   const f=jf('inbox',j.shop),ib=rj(f)||[];if(ib.length>=300)return send(res,503,{error:'Too many pending orders'});if(!ib.some(x=>x.id===o.id))ib.push(Object.assign(o,{ip,rcv:new Date().toISOString()}));wj(f,ib);console.log(' New online order',o.id,o.t||'takeaway');send(res,200,{ok:true})})}
  if(u.pathname.startsWith('/api/')){if(req.headers['x-key']!==KEY)return send(res,401,{error:'Wrong key'});
+  if(u.pathname==='/api/menu'&&req.method==='POST')return body(j=>{wj(jf('menu',j.shop),j.menu);send(res,200,{ok:true})});
+  if(u.pathname==='/api/inbox')return send(res,200,{data:rj(jf('inbox',u.searchParams.get('shop')))||[]});
+  if(u.pathname==='/api/ack'&&req.method==='POST')return body(j=>{const f=jf('inbox',j.shop),ids=j.ids||[];wj(f,(rj(f)||[]).filter(x=>!ids.includes(x.id)));send(res,200,{ok:true})});
   if(u.pathname==='/api/pull')return send(res,200,{data:read(u.searchParams.get('shop'))});
   if(u.pathname==='/api/push'&&req.method==='POST'){let b='';req.on('data',c=>b+=c);req.on('end',()=>{try{const j=JSON.parse(b);const m=merge(read(j.shop),j.data);write(j.shop,m);send(res,200,{ok:true,data:m})}catch(e){send(res,400,{error:e.message})}});return}}
  send(res,404,{error:'Not found'})}).listen(PORT,'0.0.0.0',()=>{
  const ips=Object.values(os.networkInterfaces()).flat().filter(i=>i&&i.family==='IPv4'&&!i.internal).map(i=>i.address);
- console.log('\n AMAZ Restaurant Local Server is running');ips.forEach(ip=>console.log('   Open / Sync URL : http://'+ip+':'+PORT));console.log('   Key            : '+KEY+'\n   Data folder    : '+DIR+'\n   Keep this window open. Powered by AMAZ ERP Solution\n')});
+ console.log('\n AMAZ Restaurant Local Server is running');ips.forEach(ip=>console.log('   Open / Sync URL : http://'+ip+':'+PORT));ips.forEach(ip=>console.log('   QR order page   : http://'+ip+':'+PORT+'/order.html'));console.log('   Key            : '+KEY+'\n   Data folder    : '+DIR+'\n   Keep this window open. Powered by AMAZ ERP Solution\n')});

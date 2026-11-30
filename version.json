@@ -1,10 +1,16 @@
 {
  "app": "amaz-restaurant",
- "ver": "2.4.2",
+ "ver": "2.5.1",
  "date": "2026-11-30",
  "notes": [
-  "Update check is faster: every 5 minutes, whenever the app window is focused / reopened, and when internet comes back",
-  "Check for update link on the login page"
+  "Fix: an edited (re-opened) bill keeps its original sales date — old days' reports & day close stay correct",
+  "Fix: QR codes with Local Server now always point to the server; warning if the sync URL uses localhost (phones cannot open it)",
+  "Fix: kitchen station filter works with any station name",
+  "Fix: online menu is re-published every 30 minutes (safe after server reinstall)",
+  "Fix: customer order page shows the real reason when an order cannot be sent",
+  "Fix: update check shows a clear message when version.json is missing / invalid",
+  "Fix: POS order-type buttons safe when no order is open",
+  "Checked: 5 roles × light/dark × desktop/mobile, all modules, 15 reports, 23 windows — no errors; sales, payments, cash book and day close totals match"
  ],
  "page": "./"
 }
