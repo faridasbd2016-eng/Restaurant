@@ -20,7 +20,7 @@ function write(s,d){const f=file(s);fs.writeFileSync(f+'.tmp',JSON.stringify(d))
 const send=(res,code,obj,type='application/json')=>{res.writeHead(code,{'Content-Type':type,'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type,x-key','Access-Control-Allow-Methods':'GET,POST,OPTIONS'});res.end(typeof obj==='string'||Buffer.isBuffer(obj)?obj:JSON.stringify(obj))};
 http.createServer((req,res)=>{const u=new URL(req.url,'http://x');
  if(req.method==='OPTIONS')return send(res,204,'');
- const ST={'/':'index.html','/index.html':'index.html','/manifest.json':'manifest.json','/sw.js':'sw.js','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png'},MT={html:'text/html; charset=utf-8',json:'application/manifest+json',js:'text/javascript',png:'image/png'};
+ const ST={'/':'index.html','/index.html':'index.html','/manifest.json':'manifest.json','/sw.js':'sw.js','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/version.json':'version.json'},MT={html:'text/html; charset=utf-8',json:'application/manifest+json',js:'text/javascript',png:'image/png'};
  if(ST[u.pathname]){const h=path.join(__dirname,ST[u.pathname]);return fs.existsSync(h)?send(res,200,fs.readFileSync(h),MT[h.split('.').pop()]):send(res,404,'Not found','text/plain')}
  if(u.pathname.startsWith('/api/')){if(req.headers['x-key']!==KEY)return send(res,401,{error:'Wrong key'});
   if(u.pathname==='/api/pull')return send(res,200,{data:read(u.searchParams.get('shop'))});
