@@ -1,12 +1,11 @@
 {
  "app": "amaz-restaurant",
- "ver": "2.4.0",
+ "ver": "2.4.1",
  "date": "2026-11-30",
  "notes": [
-  "Update notification: after a new version is uploaded to GitHub Pages (or the Local Server), every device shows \"New version available — Update now\"",
-  "One-tap update keeps all data safe (data stays on the device), shows What's new, confirms Updated to vX after reload",
-  "Checks on start, every 15 minutes and when the app is reopened; manual Check for Update in Settings → About",
-  "Opened as a file? Set the Update URL (GitHub Pages link) in Settings to get notifications too"
+  "Recipe shows Rate / Unit and Amount for every ingredient with total recipe cost; ✎ changes the ingredient rate right from the item",
+  "Ingredient Cost Method: latest purchase price or weighted average (Settings → Tax & Billing)",
+  "Settings → About shows the last update check (server version vs this device)"
  ],
  "page": "./"
 }
