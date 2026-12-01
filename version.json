@@ -1,16 +1,15 @@
 {
  "app": "amaz-restaurant",
- "ver": "2.5.1",
- "date": "2026-11-30",
+ "ver": "2.6.0",
+ "date": "2026-12-01",
  "notes": [
-  "Fix: an edited (re-opened) bill keeps its original sales date — old days' reports & day close stay correct",
-  "Fix: QR codes with Local Server now always point to the server; warning if the sync URL uses localhost (phones cannot open it)",
-  "Fix: kitchen station filter works with any station name",
-  "Fix: online menu is re-published every 30 minutes (safe after server reinstall)",
-  "Fix: customer order page shows the real reason when an order cannot be sent",
-  "Fix: update check shows a clear message when version.json is missing / invalid",
-  "Fix: POS order-type buttons safe when no order is open",
-  "Checked: 5 roles × light/dark × desktop/mobile, all modules, 15 reports, 23 windows — no errors; sales, payments, cash book and day close totals match"
+  "Cloud status badge on the top bar (Local mode / Syncing… / Synced 9:43 / Sync error) — click for Cloud details: server, shop, last sync, speed, records sent / received, Sync now, Test connection",
+  "Notifications: Connected to cloud, Cloud sync problem (with reason), Connection restored, No internet",
+  "Fast delta sync: only changed records travel (much faster, fits Google free limits); full resync automatically when the cloud is new / reset",
+  "Login page: Cloud setup shows only when this computer is not connected; when connected shows ☁ Connected · synced time",
+  "Settings → Cloud & Sync: Test connection, Google Apps Script code inside the software with Copy / Download, step-by-step guide",
+  "Same software opened in two tabs/windows is blocked (prevents data overwrite) with Use here option",
+  "POS and all pages use the full screen width (no empty space on wide screens)"
  ],
  "page": "./"
 }
