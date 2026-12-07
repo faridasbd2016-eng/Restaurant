@@ -80,7 +80,7 @@ function imgSrc(i){if(!i)return'';if(i.img)return i.img;const k=i.pic==='none'?'
 </script>
 <script>
 'use strict';
-const P=new URLSearchParams(location.search),MODE=P.get('m')||'l',API=P.get('api')||'',SHOP=P.get('shop')||'main',TID=P.get('t')||'';
+const P=new URLSearchParams(location.search),MODE=P.get('m')||'l',API=P.get('api')||'',SHOP=P.get('shop')||'main',TID=P.get('t')||'',TK=P.get('k')||'';
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let M=null,CAT='all',Q='',CART=[];const KEY='amaz_order_'+SHOP;
 const money=n=>(M.cur||'৳')+' '+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
@@ -111,7 +111,7 @@ function cart(){const t=table(),saved=JSON.parse(localStorage.getItem(KEY+'_me')
  $('#go').onclick=async()=>{const nm=$('#nm').value.trim(),ph=$('#ph').value.trim();if(!t&&!/^\+?\d{9,15}$/.test(ph.replace(/[\s-]/g,'')))return alert('Please enter your mobile number');
   const b=$('#go');b.disabled=true;b.textContent='Sending…';localStorage.setItem(KEY+'_me',JSON.stringify({n:nm,p:ph}));
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-  try{await send({id,t:TID,type:t?'dine':'take',name:nm,phone:ph,note:$('#nt').value.trim(),lines:CART.map(l=>({id:l.id,v:l.v,q:l.q})),at:new Date().toISOString()});
+  try{await send({id,t:TID,k:TK,type:t?'dine':'take',name:nm,phone:ph,note:$('#nt').value.trim(),lines:CART.map(l=>({id:l.id,v:l.v,q:l.q})),at:new Date().toISOString()});
    const sum=CART.map(l=>l.q+' × '+l.n).join('<br>');CART=[];document.querySelector('.sh').remove();
    $('#app').innerHTML=`<div class="msg"><div class="i">✅</div><h2>Order sent!</h2><p>Your order has been sent to <b>${esc(M.name)}</b>${t?' for table <b>'+esc(t.name)+'</b>':''}.<br>The restaurant will confirm it shortly.</p><p class="mu">Ref: ${id.slice(-6).toUpperCase()}<br>${sum}</p><button class="go" onclick="location.reload()">＋ Order more</button></div><div class="ft">Powered by AMAZ ERP Solution</div>`}
   catch(e){b.disabled=false;b.textContent='✓ Place order';alert((e&&e.message&&!/fetch|network/i.test(e.message)?e.message+'\n\n':'')+'Could not send the order. Please check the internet / Wi-Fi and try again, or call the waiter.')}}}

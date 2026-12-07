@@ -1,15 +1,21 @@
 {
  "app": "amaz-restaurant",
- "ver": "2.6.0",
- "date": "2026-12-01",
+ "ver": "2.7.0",
+ "date": "2026-12-07",
  "notes": [
-  "Cloud status badge on the top bar (Local mode / Syncing… / Synced 9:43 / Sync error) — click for Cloud details: server, shop, last sync, speed, records sent / received, Sync now, Test connection",
-  "Notifications: Connected to cloud, Cloud sync problem (with reason), Connection restored, No internet",
-  "Fast delta sync: only changed records travel (much faster, fits Google free limits); full resync automatically when the cloud is new / reset",
-  "Login page: Cloud setup shows only when this computer is not connected; when connected shows ☁ Connected · synced time",
-  "Settings → Cloud & Sync: Test connection, Google Apps Script code inside the software with Copy / Download, step-by-step guide",
-  "Same software opened in two tabs/windows is blocked (prevents data overwrite) with Use here option",
-  "POS and all pages use the full screen width (no empty space on wide screens)"
+  "🔒 Security update (full audit) — all old data, sync and features keep working",
+  "Passwords: strong salted PBKDF2-SHA256 hash. Old passwords upgrade automatically at the next sign-in (no reset needed)",
+  "Default admin123 must be changed at first sign-in",
+  "Wrong password / PIN lock now survives page reload: 5 wrong → 1 min, 10 → 5 min, 15 → 15 min",
+  "DevTools role / user tampering is detected → signed out + written to Activity Log",
+  "Google Apps Script v2.7: key travels inside the request (not in the URL), default key \"amaz1234\" blocked, wrong key = slow reply, daily cloud snapshot kept 30 days",
+  "Local Server v2.7: random strong key on new installs (amaz-data/key.txt), wrong key 10× → device blocked 15 min, size limits, backups pruned after 30 days",
+  "Supabase v2.7: table closed to the public anon key; access only through secure functions with a per-shop Shop Password; 30-day history",
+  "QR orders: secret token in every table QR, optional \"Only from printed QR\" anti-spam mode, rate limit (per table + 60 / 10 min per shop), ⚠ unverified badge",
+  "Cloud backups (30 days) and daily restore points on this device (7 days) with Download / Restore — Settings → Data",
+  "Clear All Transactions now downloads a backup + saves a restore point first; backup reminder when data is only on this device",
+  "XSS fixes: currency symbol, reservation time, synced dates / IDs / image links are cleaned; online order IDs validated",
+  "License: key signature is now checked on LAN (http) devices too — no more local shortcut"
  ],
  "page": "./"
 }
