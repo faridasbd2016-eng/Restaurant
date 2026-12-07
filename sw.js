@@ -1,5 +1,5 @@
 /* AMAZ Restaurant — offline support. Network first (always the newest version from GitHub / server), cache only when offline. */
-const C='amaz-rest-cache';
+const C='amaz-rest-cache-r';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png']).catch(()=>{})))});
 self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});

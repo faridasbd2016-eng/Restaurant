@@ -36,7 +36,7 @@ const tok=v=>crypto.createHmac('sha256',KEY).update(v).digest('hex').slice(0,16)
 const send=(res,code,obj,type='application/json')=>{res.writeHead(code,{'Content-Type':type,'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type,x-key','Access-Control-Allow-Methods':'GET,POST,OPTIONS'});res.end(typeof obj==='string'||Buffer.isBuffer(obj)?obj:JSON.stringify(obj))};
 http.createServer((req,res)=>{const u=new URL(req.url,'http://x'),ip=req.socket.remoteAddress||'',now=Date.now();
  if(req.method==='OPTIONS')return send(res,204,'');
- const ST={'/':'index.html','/index.html':'index.html','/manifest.json':'manifest.json','/sw.js':'sw.js','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/version.json':'version.json','/order.html':'order.html'},MT={html:'text/html; charset=utf-8',json:'application/manifest+json',js:'text/javascript',png:'image/png'};
+ const ST={'/':'index.html','/index.html':'index.html','/manifest.json':'manifest.json','/sw.js':'sw.js','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/icon-maskable-192.png':'icon-maskable-192.png','/icon-maskable-512.png':'icon-maskable-512.png','/version.json':'version.json','/order.html':'order.html'},MT={html:'text/html; charset=utf-8',json:'application/manifest+json',js:'text/javascript',png:'image/png'};
  if(ST[u.pathname]){const h=path.join(__dirname,ST[u.pathname]);return fs.existsSync(h)?send(res,200,fs.readFileSync(h),MT[h.split('.').pop()]):send(res,404,'Not found','text/plain')}
  const lim=u.pathname==='/api/order'?20000:MAXB;
  if(+req.headers['content-length']>lim){send(res,413,{error:'Too large'});return req.destroy()}
