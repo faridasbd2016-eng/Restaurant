@@ -1,4 +1,4 @@
--- AMAZ Restaurant — Supabase setup  ·  v2.7 (secure)
+-- AMAZ Restaurant — Supabase setup  ·  v2.8 (secure · Cloud ID for license lock)
 -- Run the WHOLE file once in Supabase → SQL Editor → New query → Run.  Safe to run again; existing data is kept.
 -- What it does:
 --   • closes the table to the public anon key (nobody can read / write / delete it directly any more)
@@ -57,6 +57,19 @@ create or replace function public.amaz_snap(p_shop text, p_token text, p_id bigi
 language plpgsql security definer set search_path = public, extensions as $$
 begin perform amaz_auth(p_shop, p_token); return (select data from amaz_restaurant_hist where shop = p_shop and id = p_id); end $$;
 
+create table if not exists public.amaz_meta (k text primary key, v text);
+alter table public.amaz_meta enable row level security;
+revoke all on public.amaz_meta from anon, authenticated;
+create or replace function public.amaz_cid(p_shop text, p_token text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare c text;
+begin perform amaz_auth(p_shop, p_token);
+  select v into c from amaz_meta where k = 'cid';
+  if c is null then c := 'C-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10)); insert into amaz_meta (k, v) values ('cid', c) on conflict (k) do nothing; select v into c from amaz_meta where k = 'cid'; end if;
+  return c; end $$;
+
 revoke all on function public.amaz_auth(text, text) from public, anon, authenticated;
+revoke all on function public.amaz_cid(text, text) from public;
+grant execute on function public.amaz_cid(text, text) to anon, authenticated;
 revoke all on function public.amaz_pull(text, text), public.amaz_push(text, text, jsonb), public.amaz_snaps(text, text), public.amaz_snap(text, text, bigint) from public;
 grant execute on function public.amaz_pull(text, text), public.amaz_push(text, text, jsonb), public.amaz_snaps(text, text), public.amaz_snap(text, text, bigint) to anon, authenticated;

@@ -1,4 +1,4 @@
-/* AMAZ Restaurant — Google Apps Script sync server  ·  v2.7 (secure)
+/* AMAZ Restaurant — Google Apps Script sync server  ·  v2.8 (secure · Cloud ID for license lock · support tickets)
    NEW SETUP
    1) script.google.com → New project → delete everything → paste this whole file
    2) Change KEY below to your own secret: min 10 characters, letters + numbers (e.g. Rest-9xK2-Dhaka-77)
@@ -11,8 +11,8 @@
    daily snapshot kept 30 days (Drive folder AMAZ_Restaurant_Data/snapshots) · QR order rate-limit + table token check
    Powered by AMAZ ERP Solution */
 const KEY='CHANGE-ME';
-const VER=27;
-const COLLS=['users','categories','items','tables','orders','kotSt','ingredients','suppliers','purchases','supPay','stockAdj','customers','custPay','expenses','expHeads','dayClose','audit','roles','accounts','funds','parties','staff','attend','advances','salaries','loginHist','reserv','devices'];
+const VER=28;
+const COLLS=['users','categories','items','tables','orders','kotSt','ingredients','suppliers','purchases','supPay','stockAdj','customers','custPay','expenses','expHeads','dayClose','audit','roles','accounts','funds','parties','staff','attend','advances','salaries','loginHist','reserv','devices','tickets'];
 function out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}
 function folder(){const it=DriveApp.getFoldersByName('AMAZ_Restaurant_Data');return it.hasNext()?it.next():DriveApp.createFolder('AMAZ_Restaurant_Data')}
 function cl(s){return String(s||'main').replace(/[^a-zA-Z0-9_-]/g,'')}
@@ -21,6 +21,7 @@ function rf(n,s){const it=folder().getFilesByName(n+'_'+cl(s)+'.json');return it
 function wf(n,s,d){const f=folder(),nm=n+'_'+cl(s)+'.json',it=f.getFilesByName(nm),t=JSON.stringify(d);if(it.hasNext())it.next().setContent(t);else f.createFile(nm,t,'application/json')}
 function readD(s){const it=folder().getFilesByName(fname(s));return it.hasNext()?JSON.parse(it.next().getBlob().getDataAsString()):null}
 function writeD(s,d){const f=folder(),it=f.getFilesByName(fname(s)),txt=JSON.stringify(d);if(it.hasNext())it.next().setContent(txt);else f.createFile(fname(s),txt,'application/json')}
+function cid(){const pp=PropertiesService.getScriptProperties();let c=pp.getProperty('CID');if(!c){c='C-'+Utilities.getUuid().replace(/-/g,'').slice(0,10).toUpperCase();pp.setProperty('CID',c)}return c}
 function weak(){return !KEY||KEY==='amaz1234'||KEY==='CHANGE-ME'||String(KEY).length<10}
 function auth(k){if(weak())return out({error:'Server KEY is weak/default — open the Google Script, set a new KEY (min 10 characters) and deploy a New version',weak:1,v:VER});if(k!==KEY){Utilities.sleep(1500);return out({error:'Wrong key',v:VER})}return null}
 function tok(v){return Utilities.computeHmacSha256Signature(v,KEY).map(function(b){return ('0'+((b+256)%256).toString(16)).slice(-2)}).join('').slice(0,16)}
@@ -38,7 +39,7 @@ function merge(A,R,now){A=A||{meta:{epoch:now}};A.meta=A.meta||{};if(!A.meta.epo
  A.counters=A.counters||{};const rc=R.counters||{};Object.keys(rc).forEach(function(k){if(typeof rc[k]==='number'&&rc[k]>(A.counters[k]||0))A.counters[k]=rc[k]});
  if(A.audit&&A.audit.length>3000){A.audit.sort(function(a,b){return a.u-b.u});A.audit.splice(0,A.audit.length-3000)}return A}
 function since(A,s){if(!A)return null;s=+s||0;if(!s)return A;const o={meta:A.meta,counters:A.counters};COLLS.forEach(function(c){o[c]=(A[c]||[]).filter(function(r){return (r._s||0)>=s})});if(A.settings&&(A.settings._s||0)>=s)o.settings=A.settings;return o}
-function pull(s,sn){const now=Date.now(),D=readD(s);return out({data:since(D,sn),now:now,epoch:D&&D.meta&&D.meta.epoch||0,v:VER})}
+function pull(s,sn){const now=Date.now(),D=readD(s);return out({data:since(D,sn),now:now,epoch:D&&D.meta&&D.meta.epoch||0,v:VER,cid:cid()})}
 /* public: customer QR order page (no key) — rate-limited, size-limited, table token checked */
 function order(j){const o=j.order||{},sh=cl(j.shop);
  if(!o.id||!/^[\w-]{1,40}$/.test(String(o.id))||!Array.isArray(o.lines)||!o.lines.length||o.lines.length>60||JSON.stringify(o).length>20000)return out({error:'Invalid order'});
@@ -51,11 +52,11 @@ function order(j){const o=j.order||{},sh=cl(j.shop);
   if(!ib.some(function(x){return x.id===o.id})){o.t=t;o.vk=ok?1:0;delete o.k;o.rcv=new Date().toISOString();ib.push(o)}wf('inbox',j.shop,ib);return out({ok:true})}finally{lk.releaseLock()}}
 function doGet(e){const p=e.parameter;if(p.action==='menu')return out({data:rf('menu',p.shop)});
  /* old app versions (v2.6) still send the key in the URL — accepted, but please update the software */
- const a=auth(p.key);if(a)return a;if(p.action==='inbox')return out({data:rf('inbox',p.shop)||[],v:VER});if(p.action==='pull')return pull(p.shop,p.since);return out({ok:true,app:'AMAZ Restaurant Sync',shop:p.shop||'main',v:VER})}
+ const a=auth(p.key);if(a)return a;if(p.action==='inbox')return out({data:rf('inbox',p.shop)||[],v:VER});if(p.action==='pull')return pull(p.shop,p.since);return out({ok:true,app:'AMAZ Restaurant Sync',shop:p.shop||'main',v:VER,cid:cid()})}
 function doPost(e){let j;try{j=JSON.parse(e.postData.contents)}catch(x){return out({error:'Bad request'})}
  if(j.action==='order')return order(j);
  const a=auth(j.key);if(a)return a;
- if(j.action==='ping')return out({ok:true,app:'AMAZ Restaurant Sync',shop:j.shop||'main',v:VER});
+ if(j.action==='ping')return out({ok:true,app:'AMAZ Restaurant Sync',shop:j.shop||'main',v:VER,cid:cid()});
  if(j.action==='pull')return pull(j.shop,j.since);
  if(j.action==='inbox')return out({data:rf('inbox',j.shop)||[],v:VER});
  if(j.action==='snaps')return out({data:snaps(j.shop),v:VER});

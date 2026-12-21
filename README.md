@@ -1,4 +1,4 @@
-# AMAZ Restaurant v2.7.1
+# AMAZ Restaurant v2.8.1
 Restaurant Management Software — POS, KOT, Reservations, Accounts, Staff & Salary, Kitchen Display, Tables, Inventory with recipe, Purchase, Customers, Expenses, Reports, Day Close.
 **Powered by AMAZ ERP Solution**
 
