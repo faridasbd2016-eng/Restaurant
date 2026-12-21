@@ -1,11 +1,9 @@
 {
  "app": "amaz-restaurant",
- "ver": "2.8.1",
+ "ver": "2.8.2",
  "date": "2026-12-21",
  "notes": [
-  "License keys from the AMAZ License Generator (Google web app) work fully: Menus to lock (show with 🔒 or hide), name lock, Server Machine ID, Cloud ID and the Vendor Unlock Code — same format as AMAZ Diagnostic",
-  "Cloud ID is now the same 16-letter ID as AMAZ Diagnostic (made from the Google script / Supabase address) — Settings → License shows it with Copy",
-  "Local Server: Machine ID is now XXXX-XXXX-XXXX-XXXX and is also written in MACHINE_ID.txt next to local-server.js"
+  "Accepts license keys and Vendor Unlock Codes made by the AMAZ License Generator (Google web app) for AMAZ Restaurant — keys from the older generator still work"
  ],
  "page": "./"
 }
